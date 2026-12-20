@@ -81,7 +81,7 @@ import java.util.List;
  *   <li>&empty; if &chi; &isin; T or &not;&exist;&chi;&beta;; or</li>
  *   <li>{&chi; &rarr; . &delta;; &forall; &chi; &isin; N} | &chi; &rarr; <b>&delta;</b> &isin; <b>R</b></li>
  * </ol>
- * <p>
+ * 
  * For generation purposes <b>i</b><sub>i</sub> is augmented with<br>
  * <b>from</b> &isin; <b>I</b><br>
  * <b>symbol</b> &isin; <b>N</b> &cup; <b>T</b><br>
@@ -89,7 +89,6 @@ import java.util.List;
  * <b>review</b> &isin; {<i>true</i>, <i>false</i>}<br>
  * <b>dot</b><sub>i</sub> is a pair (<b>r</b><sub>i</sub> &isin; <b>R</b>, <b>pos</b> &isin; 
  * <b>Int</b> &le; |<b>r</b><sub>i</sub>|), where |<b>r</b><sub>i</sub>| is the number of items in a rule <b>r</b><sub>i</sub>
- * <p>
  * @author jaimegarza@gmail.com
  *
  */
@@ -99,7 +98,7 @@ public class State {
    */
   int id;
   /**
-   * The from is the state i<sub>i</sub> &isin; <b>I</b> from which this state originates.<p>
+   * The from is the state i<sub>i</sub> &isin; <b>I</b> from which this state originates.
    * A state transition is identified as a map i<sub>j</sub> = A(symbol, i<sub>i</sub>) U 
    * &Gamma;(symbol, i<sub>i</sub>).
    * In this context, i<sub>j</sub> is this state and from is i<sub>i</sub>
@@ -107,7 +106,7 @@ public class State {
   int from;
   /**
    * The symbol &isin; <b>T</b>is the grammar symbol that caused the transition
-   * to this state.<p>
+   * to this state.
    * A state transition is identified as a map i<sub>j</sub> = A(symbol, i<sub>i</sub>) U 
    * &Gamma;(symbol, i<sub>i</sub>).
    * In this context, i<sub>j</sub> is this state
@@ -134,9 +133,9 @@ public class State {
   /**
    * For packed grammars, it identifies the default action to take.
    * A state assigns a default action in order to eliminate sparse 
-   * areas of no transition in favor of a single default transition.<p>
+   * areas of no transition in favor of a single default transition.
    * Not every state has a default, and in fact having a default may
-   * lend to additional reduce actions before an error is detected.<p>
+   * lend to additional reduce actions before an error is detected.
    */
   int defaultValue;
   /**

@@ -486,16 +486,13 @@ public class Environment {
    * @throws CommandLineParseException 
    */ 
   private void setReportTemplate() throws CommandLineParseException {
-    URL url = Thread.currentThread().getContextClassLoader().getResource(REPORT_TEMPLATE);
-    if (url == null) {
+
+    InputStream in = Thread.currentThread().getContextClassLoader()
+                     .getResourceAsStream(REPORT_TEMPLATE);
+    if (in == null) {
       throw new CommandLineParseException("filename " + REPORT_TEMPLATE + " not found in the class path");
     }
-    reportTemplateFile = new File(URI.create(url.toString()));
-    try {
-      reportTemplate = new BufferedReader(openFileForRead(reportTemplateFile));
-    } catch (IOException e) {
-      throw new CommandLineParseException("Cannot open report template file " + REPORT_TEMPLATE);
-    }
+    reportTemplate = new BufferedReader(new InputStreamReader(in));
   }
 
   /**

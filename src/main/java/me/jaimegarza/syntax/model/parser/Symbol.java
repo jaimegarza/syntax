@@ -43,7 +43,7 @@ package me.jaimegarza.syntax.model.parser;
  *   +--{@link NonTerminal}    - Syntactical symbol (i.e. Expression, Statement)
  *   </pre>
  *   
- * This class is abstract.<p>
+ * This class is abstract.
  *
  * @author jaimegarza@gmail.com
  *
@@ -64,7 +64,8 @@ public abstract class Symbol {
   protected String fullName;
   /**
    * The numeric precedence of the symbol.  Precedence is used, when provided
-   * to resolve ambiguities when giving LR grammars with conflicts.<p>
+   * to resolve ambiguities when giving LR grammars with conflicts.
+   * 
    * precedence is usually provided with <b>%prec</b>.
    * 
    * Usually the associativity with higher precedence is picked for a {@link Rule}<br>
@@ -92,7 +93,7 @@ public abstract class Symbol {
   /**
    * The type of the symbol.  A type is a string that is used on the generation
    * phase to resolve $$, $1, $2, etc.  They get properly replaced with stack
-   * references like:<p>
+   * references like:
    * 
    * stack[stackTop-1].<i><b>type</b></i>
    */

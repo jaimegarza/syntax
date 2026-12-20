@@ -41,7 +41,7 @@ import me.jaimegarza.syntax.model.graph.Transition;
  * consider all paths to have a weight=1 since we are using it for
  * layout algorithms.
  * <p>
- * For this matter, <tt>distTo</tt> is an array of arrays whose first index is <tt>s</tt>.
+ * For this matter, {@code distTo} is an array of arrays whose first index is {@code s}.
  * <p>
  * I have based my algorithm on Algorithms, 4e, Sedgewick and Wayne, plus notes
  * from other lectures.

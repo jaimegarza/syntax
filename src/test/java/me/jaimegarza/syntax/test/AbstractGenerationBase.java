@@ -46,10 +46,17 @@ import me.jaimegarza.syntax.exception.ParsingException;
 import me.jaimegarza.syntax.language.Language;
 
 import org.apache.commons.jci.compilers.CompilationResult;
-import org.apache.commons.jci.compilers.JavaCompiler;
-import org.apache.commons.jci.compilers.JavaCompilerFactory;
-import org.apache.commons.jci.readers.FileResourceReader;
-import org.apache.commons.jci.stores.FileResourceStore;
+import org.apache.commons.jci.problems.CompilationProblem;
+
+import javax.tools.Diagnostic;
+import javax.tools.DiagnosticCollector;
+import javax.tools.JavaCompiler;
+import javax.tools.JavaFileObject;
+import javax.tools.StandardJavaFileManager;
+import javax.tools.ToolProvider;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public abstract class AbstractGenerationBase extends AbstractTestBase {
 
@@ -61,11 +68,46 @@ public abstract class AbstractGenerationBase extends AbstractTestBase {
   }
 
   protected CompilationResult compileJavaFile(File source, File sourceDir) {
-    JavaCompiler compiler = new JavaCompilerFactory().createCompiler("eclipse");
-    String sources[] = new String[1];
-    sources[0] = source.getName();
-    CompilationResult result = compiler.compile(sources, new FileResourceReader(sourceDir), new FileResourceStore(sourceDir));
-    return result;
+    // The Eclipse compiler bundled with commons-jci predates the module
+    // system and cannot resolve java.lang on JDK 21, so use the JDK's own
+    // compiler and adapt its diagnostics to CompilationProblem.
+    JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
+    DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<JavaFileObject>();
+    StandardJavaFileManager fileManager = compiler.getStandardFileManager(diagnostics, null, null);
+    Iterable<? extends JavaFileObject> units =
+        fileManager.getJavaFileObjectsFromFiles(Arrays.asList(new File(sourceDir, source.getName())));
+    List<String> options = Arrays.asList("-d", sourceDir.getPath());
+    compiler.getTask(null, fileManager, diagnostics, options, null, units).call();
+    List<CompilationProblem> problems = new ArrayList<CompilationProblem>();
+    for (final Diagnostic<? extends JavaFileObject> diagnostic : diagnostics.getDiagnostics()) {
+      problems.add(new CompilationProblem() {
+        public boolean isError() {
+          return diagnostic.getKind() == Diagnostic.Kind.ERROR;
+        }
+        public String getFileName() {
+          return diagnostic.getSource() == null ? "" : diagnostic.getSource().getName();
+        }
+        public int getStartLine() {
+          return (int) diagnostic.getLineNumber();
+        }
+        public int getStartColumn() {
+          return (int) diagnostic.getColumnNumber();
+        }
+        public int getEndLine() {
+          return (int) diagnostic.getLineNumber();
+        }
+        public int getEndColumn() {
+          return (int) diagnostic.getColumnNumber();
+        }
+        public String getMessage() {
+          return diagnostic.getMessage(null);
+        }
+        public String toString() {
+          return getFileName() + " (" + getStartLine() + ":" + getStartColumn() + ") : " + getMessage();
+        }
+      });
+    }
+    return new CompilationResult(problems.toArray(new CompilationProblem[0]));
   }
 
 
