@@ -368,7 +368,7 @@ public class Java extends BaseLanguageSupport {
       indent(environment.output, environment.getIndent()-1);
       environment.output.printf("private int parsingTable[][] = {\n");
       indent(environment.output, environment.getIndent()-1);
-      environment.output.print("        //  ");
+      environment.output.print("          //  ");
       for (Terminal t : runtime.getTerminals()) {
         String name = getShortSymbolName(t);
         environment.output.printf("%6s ", name);
@@ -397,11 +397,11 @@ public class Java extends BaseLanguageSupport {
     for (State I : runtime.getStates()) {
       indent(environment.output, environment.getIndent());
       if (i == runtime.getStates().length - 1) {
-        environment.output.printf(" /* %3d */ %s  // %s\n", i, I.getMessage(), getErrorMessage(I));
+        environment.output.printf(" /* %5d */ %s  // %s\n", i, I.getMessage(), getErrorMessage(I));
         indent(environment.output, environment.getIndent()-1);
         environment.output.printf("};\n");
       } else {
-        environment.output.printf(" /* %3d */ %s, // %s\n", i, I.getMessage(), getErrorMessage(I));
+        environment.output.printf(" /* %5d */ %s, // %s\n", i, I.getMessage(), getErrorMessage(I));
       }
       i++;
     }
@@ -410,7 +410,7 @@ public class Java extends BaseLanguageSupport {
   @Override
   public void printTableRow(int symbolCounter, int[] parserLine, int stateNumber) {
     indent(environment.output, environment.getIndent() );
-    environment.output.printf(" /*%3d*/ {", stateNumber);
+    environment.output.printf(" /*%5d*/ {", stateNumber);
     int index;
     for (int column = index = 0; index <= symbolCounter; ++index) {
       // If this column does not fit, cut with \n
@@ -630,7 +630,7 @@ public class Java extends BaseLanguageSupport {
     for (Rule stx : runtime.getRules()) {
       int itemSize = stx.getItems().size();
       indent(environment.output, environment.getIndent());
-      environment.output.printf("/*Rule %3d */ new Grammar(%6d, %6d)", stx.getRulenum(),
+      environment.output.printf("/*Rule %5d */ new Grammar(%6d, %6d)", stx.getRulenum(),
           environment.isPacked() ? stx.getLeftHand().getToken() : stx.getLeftHandId(), itemSize);
       if (++index == numberOfRules) {
         environment.output.printf("\n");

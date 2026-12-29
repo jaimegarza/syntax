@@ -429,10 +429,10 @@ public class C extends BaseLanguageSupport {
     int i = 0;
     for (State I : runtime.getStates()) {
       if (i == runtime.getStates().length - 1) {
-        environment.output.printf("    /* %3d */ %s  // %s\n", i, I.getMessage(), getErrorMessage(I));
+        environment.output.printf("    /* %5d */ %s  // %s\n", i, I.getMessage(), getErrorMessage(I));
         environment.output.printf("};\n\n");
       } else {
-        environment.output.printf("    /* %3d */ %s, // %s\n", i, I.getMessage(), getErrorMessage(I));
+        environment.output.printf("    /* %5d */ %s, // %s\n", i, I.getMessage(), getErrorMessage(I));
       }
       i++;
     }

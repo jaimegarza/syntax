@@ -45,7 +45,8 @@ public enum Language {
   C(C.class),
   java(Java.class), 
   pascal(Pascal.class),
-  javascript(Javascript.class);
+  javascript(Javascript.class),
+  rust(Rust.class);
 
   Class<? extends LanguageSupport> clazz;
   LanguageSupport support = null;
