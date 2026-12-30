@@ -143,6 +143,9 @@ public abstract class BaseLanguageSupport implements LanguageSupport {
   public boolean generateRuleCode(Lexer lexer, EmbeddedCodeProcessor processor, int elementCount, String nonTerminalId, int sourceColumn) {
     int nBracks = 0;
     boolean end = false;
+    // Last non-whitespace characters emitted, to spot &mut $x.
+    StringBuilder tail = new StringBuilder();
+
     
     while (!end) {
       switch (lexer.getCurrentCharacter()) {
@@ -194,17 +197,40 @@ public abstract class BaseLanguageSupport implements LanguageSupport {
           if (command == 0) {
             return false;
           } else if (command > 0) {
+            appendDollarRuleSuffix(lexer, tail);
+            tail.setLength(0);
             continue;
           }
           break;
       }
       environment.output.print(lexer.getCurrentCharacter());
+      noteNonWhiteEmitted(tail, lexer.getCurrentCharacter());
       lexer.getNextCharacter();
     }
 
     return true;
   }
-  
+
+  /**
+   * Register the previous non-white stringpreceding the current char
+   *  
+   * @param tail a string buffer where the string would go
+   * @param c the current character
+   */
+
+  protected void noteNonWhiteEmitted(StringBuilder tail, char c) {
+    if (c > ' ') {
+      tail.append(c);
+      if (tail.length() > 16) {
+        tail.delete(0, tail.length() - 16);
+      }
+    }
+  }
+
+  protected void appendDollarRuleSuffix(Lexer lexer, StringBuilder tail) {
+  }
+
+
   protected int manageDollar(Lexer lexer, EmbeddedCodeProcessor processor, int elementCount, String nonTerminalId) {
     Type type = null;
     int sign = 1;

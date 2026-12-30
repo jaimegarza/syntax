@@ -29,8 +29,10 @@
 */
 package me.jaimegarza.syntax.language;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import me.jaimegarza.syntax.EmbeddedCodeProcessor;
 import me.jaimegarza.syntax.Lexer;
 import me.jaimegarza.syntax.model.parser.Action;
 import me.jaimegarza.syntax.model.parser.ErrorToken;
@@ -213,6 +215,106 @@ public class Rust extends BaseLanguageSupport {
   @Override
   public boolean generateLexerCode(FormattingPrintStream output, String lexerMode, Lexer lexer, Terminal token, int additionalIndent) {
     return super.generateLexerCode(output, lexerMode, lexer, token, additionalIndent - 1);
+  }
+
+  @Override
+  protected void appendDollarRuleSuffix(Lexer lexer, StringBuilder tail) {
+    if (cloneDollarReference(lexer, tail)) {
+      environment.output.print(".clone()");
+    }
+  }
+
+  /**
+   * Rule actions, with automatic cloning of $ references.
+   * 
+   * Decide whether the $ reference just emitted is read as a
+   * value (clone it) or used as a place (leave it). Peeks at
+   * the characters following the reference and pushes them
+   * back, so the action scanner sees them again unchanged.
+   * 
+   * A $ reference expands to a place expression,
+   * self.stack[...].field. Reading a non-Copy field (String,
+   * Vec, Option, ...) out of the stack would move it, and
+   * borrowing it while calling a &amp;mut self.user method is a
+   * borrow error, so grammar authors previously had to write
+   * $TOKEN.clone() everywhere. Instead, this code of the 
+   * action scanner appends .clone() after a $ reference read as
+   * a value, so actions write plain $TOKEN. Cloning a Copy 
+   * field (i32, bool, char) is harmless; the emitter does not 
+   * know the Rust type behind a %declare name, so every value 
+   * read is cloned.
+   *
+   * No clone is emitted where the reference is used as a
+   * place, detected by looking ahead past whitespace:
+   *   - assignment target:      $GroupToken = ...;
+   *   - compound assignment:    $value += 1;  (also -= *= /=
+   *                             %= &amp;= |= ^= &lt;&lt;= &gt;&gt;=)
+   *   - method/field receiver:  $GroupTokens.push(g);
+   *                             $TokenName.is_empty()
+   *   - index receiver:         $ids[0] = ...;
+   *   - &amp;mut place:            &amp;mut $TOKEN
+   * Comparisons and ranges still clone: $a == $b, $a =&gt; ...,
+   * $lo..$hi. An explicit $TOKEN.clone() in an action keeps
+   * working (receiver case) but is no longer needed.
+   *
+   * Limits: the lookahead is lexical, not a Rust parse. A
+   * place use the rule does not recognize -- destructuring
+   * ($$, x) = ..., *$ptr = ..., a field chain ending in an
+   * assignment through a method call -- gets a clone and
+   * will not compile; bind a local first in those cases.
+   * Lexer actions are unaffected: $v and friends expand
+   * through lexerDollar, not here.
+   */
+  private boolean cloneDollarReference(Lexer lexer, StringBuilder tail) {
+    if (tail.toString().endsWith("&mut")) {
+      return false;
+    }
+    List<Character> peeked = new ArrayList<>();
+    char c = lexer.getCurrentCharacter();
+    peeked.add(c);
+    while ((c == ' ' || c == '\t' || c == '\n' || c == '\r') && c != 0) {
+      c = lexer.getNextCharacter();
+      peeked.add(c);
+    }
+    char first = c;
+    char second = 0;
+    char third = 0;
+    if (first != 0) {
+      second = lexer.getNextCharacter();
+      peeked.add(second);
+    }
+    if (second != 0) {
+      third = lexer.getNextCharacter();
+      peeked.add(third);
+    }
+    for (int i = peeked.size() - 1; i >= 0; i--) {
+      lexer.ungetChar(peeked.get(i));
+    }
+    lexer.getNextCharacter();
+
+    switch (first) {
+      case '.': // receiver, unless a range: $lo..$hi, $lo..=$hi
+        return second == '.';
+      case '[': // index receiver: $ids[0]
+        return false;
+      case '=': // assignment, unless == or =>
+        return second == '=' || second == '>';
+      case '+':
+      case '-':
+      case '*':
+      case '/':
+      case '%':
+      case '&':
+      case '|':
+      case '^':
+        return second != '='; // compound assignment
+      case '<':
+      case '>':
+        // <<= and >>= are assignments; <=, >=, <<, >> clone.
+        return !(second == first && third == '=');
+      default:
+        return true;
+    }
   }
 
   @Override
