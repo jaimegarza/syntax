@@ -343,7 +343,7 @@ public class Environment {
       throw new CommandLineParseException("language " + value + " was no instantiated.");
     }
     ((BaseLanguageSupport) this.language).setEnvironment(this);
-    this.locale = Locale.of(language.getLanguageCode());
+    this.locale = new Locale(language.getLanguageCode());
     fragments = ResourceBundle.getBundle(Fragments.class.getCanonicalName(), locale);
     
   }
