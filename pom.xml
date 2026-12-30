@@ -245,7 +245,6 @@
             <artifactId>maven-gpg-plugin</artifactId>
             <version>1.5</version>
             <configuration>
-              <keyname>E03F5040</keyname>
             </configuration>
             <executions>
               <execution>
