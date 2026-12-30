@@ -8,7 +8,7 @@
 
   <name>Syntax Compiler-Compiler</name>
   <description>
-    Syntax is a compiler compiler that handles LALR and SLR grammars.  It can generate C, Java and Delphi Pascal artifacts
+    Syntax is a compiler compiler that handles LALR and SLR grammars.  It can generate C, Java, Delphi Pascal, JavaScript and Rust artifacts
   </description>
   <url>https://github.com/jaimegarza/syntax/wiki</url>
 
@@ -34,15 +34,18 @@
     </developer>
   </developers>
 
+  <!-- Publishing moved from OSSRH (shut down 2025-06-30) to the
+       Sonatype Central Portal. Releases are uploaded by the
+       central-publishing-maven-plugin below, not by the deploy
+       plugin, so there is no release <repository> here.
+       Snapshots go to the Portal snapshot repository; snapshot
+       publishing must be enabled for the me.jaimegarza namespace
+       in the Portal (Publishing -> Namespaces) before use. -->
   <distributionManagement>
     <snapshotRepository>
-      <id>ossrh</id>
-      <url>https://oss.sonatype.org/content/repositories/snapshots</url>
+      <id>central</id>
+      <url>https://central.sonatype.com/repository/maven-snapshots/</url>
     </snapshotRepository>
-    <repository>
-      <id>ossrh</id>
-      <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
-    </repository>
   </distributionManagement>
   
   <build>
@@ -148,6 +151,24 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.2.5</version>
+      </plugin>
+      <!-- Uploads the release bundle to the Sonatype Central
+           Portal during `mvn deploy`. Credentials come from the
+           <server> with id "central" in ~/.m2/settings.xml
+           (Portal user token, not the old OSSRH login).
+           autoPublish=false keeps the old staging workflow: the
+           deployment waits in the Portal for manual review and
+           Publish/Drop. Set -Dcentral.autoPublish=true to skip
+           the manual step. -->
+      <plugin>
+        <groupId>org.sonatype.central</groupId>
+        <artifactId>central-publishing-maven-plugin</artifactId>
+        <version>0.12.0</version>
+        <extensions>true</extensions>
+        <configuration>
+          <publishingServerId>central</publishingServerId>
+          <autoPublish>${central.autoPublish}</autoPublish>
+        </configuration>
       </plugin>
     </plugins>
     <pluginManagement>
@@ -275,5 +296,9 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Central Portal: false = review deployment in Portal UI
+         before publishing (default); true = publish automatically
+         after validation. Override with -Dcentral.autoPublish=true -->
+    <central.autoPublish>false</central.autoPublish>
   </properties>
 </project>
